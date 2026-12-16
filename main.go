@@ -22,14 +22,14 @@ import (
 )
 
 const (
-	pluginName = "krakend-client-ignite-backend"
-	pluginVersion = "0.3"
+	pluginName     = "krakend-client-ignite-backend"
+	pluginVersion  = "0.3"
 )
 
 var (
-	gMaxIdleConn      = 3
-	gMaxOpenConn      = 10
-	gConnMaxLifetime  = 0
+	gMaxIdleConn     = 3
+	gMaxOpenConn     = 10
+	gConnMaxLifetime = 0
 	// Query timeout in milliseconds
 	gMsTimeout        = 60000
 	gDistributedJoins = false
@@ -62,9 +62,9 @@ var ClientRegisterer = registerer(pluginName)
 type registerer string
 
 type ClientQuery struct {
-	Schema string `json:"schema"`
-	Query  string `json:"query"`
-	GetTypes bool `json:"gettypes"`
+	Schema   string `json:"schema"`
+	Query    string `json:"query"`
+	GetTypes bool   `json:"gettypes"`
 }
 
 var logger Logger = nil
@@ -79,7 +79,7 @@ type Result struct {
 
 type ResultWithType struct {
 	Result
-	DataTypes      map[string]string        `json:"datatypes"`
+	DataTypes map[string]string `json:"datatypes"`
 }
 
 func (registerer) RegisterLogger(v interface{}) {
@@ -167,12 +167,12 @@ func getMaxIdleConn(config map[string]interface{}) int {
 		return gMaxIdleConn
 	}
 	switch m.(type) {
-		case float64:
-			return int(m.(float64))
-		case int:
-		case int64:
-		default:
-			logger.Error(fmt.Sprintf("max-idle-conn is an unknown type: %T; setting default", m))
+	case float64:
+		return int(m.(float64))
+	case int:
+	case int64:
+	default:
+		logger.Error(fmt.Sprintf("max-idle-conn is an unknown type: %T; setting default", m))
 	}
 	return gMaxIdleConn
 }
@@ -183,12 +183,12 @@ func getMaxOpenConn(config map[string]interface{}) int {
 		return gMaxOpenConn
 	}
 	switch m.(type) {
-		case float64:
-			return int(m.(float64))
-		case int:
-		case int64:
-		default:
-			logger.Error(fmt.Sprintf("max-open-conn is an unknown type: %T; setting default", m))
+	case float64:
+		return int(m.(float64))
+	case int:
+	case int64:
+	default:
+		logger.Error(fmt.Sprintf("max-open-conn is an unknown type: %T; setting default", m))
 	}
 	return gMaxOpenConn
 }
@@ -199,12 +199,12 @@ func getMaxConnLifetime(config map[string]interface{}) int {
 		return gConnMaxLifetime
 	}
 	switch m.(type) {
-		case float64:
-			return int(m.(float64))
-		case int:
-		case int64:
-		default:
-			logger.Error(fmt.Sprintf("conn-max-lifetime is an unknown type: %T; setting default", m))
+	case float64:
+		return int(m.(float64))
+	case int:
+	case int64:
+	default:
+		logger.Error(fmt.Sprintf("conn-max-lifetime is an unknown type: %T; setting default", m))
 	}
 	return gConnMaxLifetime
 }
@@ -215,12 +215,12 @@ func getTimeout(config map[string]interface{}) int {
 		return gMsTimeout
 	}
 	switch m.(type) {
-		case float64:
-			return int(m.(float64))
-		case int:
-		case int64:
-		default:
-			logger.Error(fmt.Sprintf("timeout is an unknown type: %T; setting default", m))
+	case float64:
+		return int(m.(float64))
+	case int:
+	case int64:
+	default:
+		logger.Error(fmt.Sprintf("timeout is an unknown type: %T; setting default", m))
 	}
 	return gMsTimeout
 }
@@ -231,13 +231,13 @@ func getDistributedJoins(config map[string]interface{}) bool {
 		return gDistributedJoins
 	}
 	switch m.(type) {
-		case bool:
-			return bool(m.(bool))
-		case float64:
-		case int:
-		case int64:
-		default:
-			logger.Error(fmt.Sprintf("distributed-joins is an unknown type: %T; setting default", m))
+	case bool:
+		return bool(m.(bool))
+	case float64:
+	case int:
+	case int64:
+	default:
+		logger.Error(fmt.Sprintf("distributed-joins is an unknown type: %T; setting default", m))
 	}
 	return gDistributedJoins
 }
@@ -255,25 +255,25 @@ func (r registerer) registerClients(_ context.Context, extra map[string]interfac
 	// check the cfg. If the modifier requires some configuration,
 	// it should be under the name of the plugin. E.g.:
 	/*
-	"extra_config":{
-		"plugin/http-client":{
-			"name":"krakend-client-ignite-backend",
-			"krakend-client-ignite-backend":{
-				"server": "ignite.mine.lan",
-				"port": 10800,
-				"username": "krakend",
-				"password": "password",
-				"@comment": "Queries are not limited to this table, but it should exist. timeout is in milliseconds.",
-				"table": "SQL_PUBLIC_ORGANIZATION",
-				"tls": "no",
-				"tls-insecure": "no",
-				"max-idle-conn": 3,
-				"max-open-conn": 10,
-				"conn-max-lifetime": 0,
-				"timeout": 60000
+		"extra_config":{
+			"plugin/http-client":{
+				"name":"krakend-client-ignite-backend",
+				"krakend-client-ignite-backend":{
+					"server": "ignite.mine.lan",
+					"port": 10800,
+					"username": "krakend",
+					"password": "password",
+					"@comment": "Queries are not limited to this table, but it should exist. timeout is in milliseconds.",
+					"table": "SQL_PUBLIC_ORGANIZATION",
+					"tls": "no",
+					"tls-insecure": "no",
+					"max-idle-conn": 3,
+					"max-open-conn": 10,
+					"conn-max-lifetime": 0,
+					"timeout": 60000
+				}
 			}
 		}
-	}
 	*/
 
 	// The config variable contains all the keys you have defined in the configuration:
@@ -290,7 +290,7 @@ func (r registerer) registerClients(_ context.Context, extra map[string]interfac
 			return
 		}), err
 	}
-	// FIXME: Where to do this ? 
+	// FIXME: Where to do this ?
 	//defer db.Close()
 	wrapper.db.SetConnMaxLifetime(time.Duration(getMaxConnLifetime(config)))
 	wrapper.db.SetMaxIdleConns(getMaxIdleConn(config))
@@ -315,40 +315,69 @@ func (r registerer) registerClients(_ context.Context, extra map[string]interfac
 			var q ClientQuery
 			err := decoder.Decode(&q)
 			if err != nil {
-				propagateError(w, "", err, tss)
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-				return
+				propagateError(w, "", err, tss)http.Error(w, err.Error(), http.StatusInternalServerError)
+
+			return
 			}
 
 			// Should I ?
 			req.Body.Close()
 
 			//logger.Debug("Post OK, body was read: ", fmt.Sprintf("%v", q))
-			decodedQuery := strings.ReplaceAll(q.Query, "%27", "'")
+
+
+				de
+				return
+						codedQuery := strings.ReplaceAll(q.Query, "%27", "'")
 
 			// Validate query
-			if err := validateQuery(decodedQuery); err != nil {
-				propagateError(w, decodedQuery, err, tss)
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-				return
-			}
-
-			ctx, _ := context.WithTimeout(context.Background(), 60*time.Second)
-			res, err := ExecuteQueryWithType(wrapper, ctx, decodedQuery, tss)
+			stmt, err := validateQuery(decodedQuery)
 			if err != nil {
 				propagateError(w, decodedQuery, err, tss)
-				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
 
-			w.Header().Add("Content-Type", "application/json")
+			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+			defer cancel()
+
+			// Use ExecContext for mutations (INSERT/UPDATE/DELETE), QueryContext for SELECT
 			var b []byte
+			switch stmt.(type) {
+			case *sqlparser.Select:
+				res, err := ExecuteQueryWithType(wrapper, ctx, decodedQuery, tss)
+if; err != nil {
+				propagateError(w, decodedQuery, err, tss)
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+				if q.GetTypes {
+_http.Error(w, err.Error(), http.StatusInternalServerError)
+							}else
+					b= json.Marshal(res.Result				var b []byte
 			if q.GetTypes {
 				b, _ = json.Marshal(res)
 			} else {
 				b, _ = json.Marshal(res.Result)
 			}
-			w.Write(b)
+
+			propagateErrorw, decodedQuery, Errorfmarshalerr)tss)
+					return			default:
+				res, err := ExecuteMutation(wrapper, ctx, decodedQuery, tss)
+				if err != nil {
+					propagateError(w, decodedQuery, err, tss)
+					return
+				}
+				b, err = json.Marshal(res)
+				if err != nil {
+					propagateError(w, decodedQuery, fmt.Errorf("failed to marshal response: %v", err), tss)
+					return
+				}
+		}
+
+			w.Header().Add("Content-Type", "application/json")
+			if _, err := w.Write(b); err != nil {
+				logger.Error(fmt.Sprintf("%s: failed to write response: %v", pluginName, err))
+			}
 			logger.Info(fmt.Sprintf("%s: request: \"%s\" at %s", pluginName, decodedQuery, tss))
 			return
 		} else {
@@ -378,14 +407,14 @@ func checkIgniteArgs(config map[string]interface{}) error {
 		return fmt.Errorf("port not found in %s config", pluginName)
 	}
 	switch p.(type) {
-		case float64:
-			po := int(p.(float64))
-			delete(config, "port")
-			config["port"] = po
-		case int:
-		case int64:
-		default:
-			return fmt.Errorf("port is an unknown type: %T", p)
+	case float64:
+		po := int(p.(float64))
+		delete(config, "port")
+		config["port"] = po
+	case int:
+	case int64:
+	default:
+		return fmt.Errorf("port is an unknown type: %T", p)
 	}
 	if _, ok := config["username"]; ok != true {
 		return fmt.Errorf("username not found in %s config", pluginName)
@@ -426,12 +455,12 @@ func validateQuery(query string) error {
 	}
 
 	switch stmt.(type) {
-		case *sqlparser.Select, *sqlparser.Insert, *sqlparser.Update, *sqlparser.Delete:
-			return nil
-		case *sqlparser.DDL:
-			return fmt.Errorf(removeSqlParserPrefix(fmt.Sprintf("Unsupported SQL statement : %T", stmt)))
-		default:
-			return fmt.Errorf(removeSqlParserPrefix(fmt.Sprintf("Unknown SQL statement : %T", stmt)))
+	case *sqlparser.Select, *sqlparser.Insert, *sqlparser.Update, *sqlparser.Delete:
+		return nil
+	case *sqlparser.DDL:
+		return fmt.Errorf(removeSqlParserPrefix(fmt.Sprintf("Unsupported SQL statement : %T", stmt)))
+	default:
+		return fmt.Errorf(removeSqlParserPrefix(fmt.Sprintf("Unknown SQL statement : %T", stmt)))
 	}
 	return fmt.Errorf("Unknown error in validateQuery")
 }
@@ -454,7 +483,7 @@ func openDatabase(config map[string]interface{}, ctx context.Context) (*sql.DB, 
 	if err != nil {
 		return db, fmt.Errorf("failed to open connection: %v", err)
 	}
-	
+
 	// ping
 	if err = db.PingContext(ctx); err != nil {
 		return db, fmt.Errorf("ping failed: %v", err)
@@ -512,15 +541,14 @@ func ExecuteQueryWithType(wrapper *dbWrapper, ctx context.Context, query string,
 	}
 	rows.Close()
 
-	finalRes.Success  = true
-	finalRes.Count    = len(results)
-	finalRes.Message  = ""
+	finalRes.Success = true
+	finalRes.Count = len(results)
+	finalRes.Message = ""
 	finalRes.Response = results
 	finalRes.QueryTimestamp = ts
 
 	return finalRes, nil
 }
-
 
 func main() {}
 
@@ -532,6 +560,3 @@ type Logger interface {
 	Critical(v ...interface{})
 	Fatal(v ...interface{})
 }
-
-
-
