@@ -93,10 +93,7 @@ func (registerer) RegisterLogger(v interface{}) {
 	logger.Debug(fmt.Sprintf("[PLUGIN: %s] Logger loaded", ClientRegisterer))
 }
 
-func (r registerer) RegisterClients(f func(
-	name string,
-	handler func(context.Context, map[string]interface{}) (http.Handler, error),
-)) {
+func (r registerer) RegisterClients(f func(name string, handler func(context.Context, map[string]interface{}) (http.Handler, error))) {
 	f(string(r), r.registerClients)
 }
 
