@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -346,7 +347,10 @@ func (r registerer) registerClients(registerCtx context.Context, extra map[strin
 				return
 			}
 
-			decodedQuery := strings.ReplaceAll(q.Query, "%27", "'")
+			decodedQuery, err := url.QueryUnescape(q.Query)
+			if err != nil {
+				decodedQuery = q.Query // fallback en cas d'erreur
+			}
 
 			// Validate query
 			stmt, err := validateQuery(decodedQuery)
