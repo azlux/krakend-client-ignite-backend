@@ -254,7 +254,7 @@ func getDistributedJoins(config map[string]interface{}) bool {
 	return gDistributedJoins
 }
 
-func (r registerer) registerClients(_ctx context.Context, extra map[string]interface{}) (http.Handler, error) {
+func (r registerer) registerClients(registerCtx context.Context, extra map[string]interface{}) (http.Handler, error) {
 	// check the passed configuration and initialize the plugin
 	name, ok := extra["name"].(string)
 	if !ok {
