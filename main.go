@@ -331,7 +331,7 @@ func (r registerer) registerClients(registerCtx context.Context, extra map[strin
 			var q ClientQuery
 			err := decoder.Decode(&q)
 			if err != nil {
-				propagateError(w, "", err, tss)
+				propagateError(w, "", http.StatusNotAcceptable, err, tss)
 				return
 			}
 
@@ -343,7 +343,7 @@ func (r registerer) registerClients(registerCtx context.Context, extra map[strin
 			// Check query size to prevent memory exhaustion
 			if len(q.Query) > maxQueryLength {
 				err := fmt.Errorf("query too large: %d bytes (max: %d)", len(q.Query), maxQueryLength)
-				propagateError(w, "", err, tss)
+				propagateError(w, "", http.StatusInternalServerError, err, tss)
 				return
 			}
 
@@ -355,7 +355,7 @@ func (r registerer) registerClients(registerCtx context.Context, extra map[strin
 			// Validate query
 			stmt, err := validateQuery(decodedQuery)
 			if err != nil {
-				propagateError(w, decodedQuery, err, tss)
+				propagateError(w, decodedQuery, http.StatusInternalServerError, err, tss)
 				return
 			}
 
@@ -368,7 +368,7 @@ func (r registerer) registerClients(registerCtx context.Context, extra map[strin
 			case *sqlparser.Select:
 				res, err := ExecuteQueryWithType(wrapper, ctx, decodedQuery, tss)
 				if err != nil {
-					propagateError(w, decodedQuery, err, tss)
+					propagateError(w, decodedQuery, http.StatusInternalServerError, err, tss)
 					return
 				}
 				if q.GetTypes {
@@ -377,18 +377,18 @@ func (r registerer) registerClients(registerCtx context.Context, extra map[strin
 					b, err = json.Marshal(res.Result)
 				}
 				if err != nil {
-					propagateError(w, decodedQuery, fmt.Errorf("failed to marshal response: %v", err), tss)
+					propagateError(w, decodedQuery, http.StatusInternalServerError, fmt.Errorf("failed to marshal response: %v", err), tss)
 					return
 				}
 			default:
 				res, err := ExecuteMutation(wrapper, ctx, decodedQuery, tss)
 				if err != nil {
-					propagateError(w, decodedQuery, err, tss)
+					propagateError(w, decodedQuery, http.StatusInternalServerError, err, tss)
 					return
 				}
 				b, err = json.Marshal(res)
 				if err != nil {
-					propagateError(w, decodedQuery, fmt.Errorf("failed to marshal response: %v", err), tss)
+					propagateError(w, decodedQuery, http.StatusInternalServerError, fmt.Errorf("failed to marshal response: %v", err), tss)
 					return
 				}
 			}
@@ -408,12 +408,13 @@ func (r registerer) registerClients(registerCtx context.Context, extra map[strin
 }
 
 // Send error to client
-func propagateError(w http.ResponseWriter, query string, err error, ts string) {
-	finalRes := Result{Success: false, Message: err.Error(),
-		Count: 0, Response: nil, QueryTimestamp: ts}
+func propagateError(w http.ResponseWriter, query string, errCode int, err error, ts string) {
+	finalRes := Result{Success: false, Message: err.Error(), Count: 0, Response: nil, QueryTimestamp: ts}
 	w.Header().Add("Content-Type", "application/json")
 	b, _ := json.Marshal(finalRes)
 	w.Write(b)
+	http.Error(w, err.Error(), http.StatusInternalServerError)
+	w.WriteHeader(errCode)
 	logger.Error(fmt.Sprintf("%s: Request: \"%s\" at %s: %s", pluginName, query, ts, err.Error()))
 }
 
